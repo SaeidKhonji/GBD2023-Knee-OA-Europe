@@ -1,0 +1,49 @@
+location_id,location_name,region_or_role
+1,Global,Comparator
+42,Central Europe,Central Europe comparator
+56,Eastern Europe,Eastern Europe comparator
+73,Western Europe,Western Europe comparator
+43,Albania,Central Europe
+44,Bosnia and Herzegovina,Central Europe
+45,Bulgaria,Central Europe
+46,Croatia,Central Europe
+47,Czechia,Central Europe
+48,Hungary,Central Europe
+49,North Macedonia,Central Europe
+50,Montenegro,Central Europe
+51,Poland,Central Europe
+52,Romania,Central Europe
+53,Serbia,Central Europe
+54,Slovakia,Central Europe
+55,Slovenia,Central Europe
+57,Belarus,Eastern Europe
+58,Estonia,Eastern Europe
+59,Latvia,Eastern Europe
+60,Lithuania,Eastern Europe
+61,Republic of Moldova,Eastern Europe
+62,Russian Federation,Eastern Europe
+63,Ukraine,Eastern Europe
+74,Andorra,Western Europe
+75,Austria,Western Europe
+76,Belgium,Western Europe
+77,Cyprus,Western Europe
+78,Denmark,Western Europe
+79,Finland,Western Europe
+80,France,Western Europe
+81,Germany,Western Europe
+82,Greece,Western Europe
+83,Iceland,Western Europe
+84,Ireland,Western Europe
+85,Israel,Western Europe
+86,Italy,Western Europe
+87,Luxembourg,Western Europe
+88,Malta,Western Europe
+89,Netherlands,Western Europe
+90,Norway,Western Europe
+91,Portugal,Western Europe
+92,Spain,Western Europe
+93,Sweden,Western Europe
+94,Switzerland,Western Europe
+95,United Kingdom,Western Europe
+367,Monaco,Western Europe
+396,San Marino,Western Europe
