@@ -10,12 +10,10 @@ venv/
 .idea/
 data/
 inputs/
-rawdata/*
-!rawdata/.gitkeep
 results/
 outputs/
 *.csv
-!locations.csv
+!/locations.csv
 *.csv.gz
 *.zip
 *.7z
@@ -28,3 +26,6 @@ outputs/
 *.jpeg
 *.log
 *.docx
+
+/rawdata/*
+!/rawdata/.gitkeep
