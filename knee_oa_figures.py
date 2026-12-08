@@ -6,6 +6,43 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator, StrMethodFormatter
 from knee_oa_analysis import load, input_archive, REGIONS, REGID, MEAS, SEX
 
+def plot_sdi(out):
+    q = pd.read_csv(out / 'SDI_matched_observations.csv')
+    f = pd.read_csv(out / 'SDI_LOWESS_recalculated.csv')
+    figdir = out / 'other_figures'
+    figdir.mkdir(exist_ok=True, parents=True)
+    palette = list(plt.get_cmap('tab20').colors) + [plt.get_cmap('tab20b').colors[i] for i in (0, 4, 8, 12)]
+    markers = ('o', 's', 'v', 'P', 'h', 'p')
+    for m in MEAS.values():
+        fig, axs = plt.subplots(3, 1, figsize=(14, 12), layout='constrained')
+        for ax, (region, ids), panel in zip(axs, REGIONS.items(), 'ABC'):
+            g = q[(q.measure == m) & q.location_id.isin(ids + [1, REGID[region]])]
+            assert set(g.location_id) == set(ids + [1, REGID[region]])
+            assert not g.duplicated(['location_id', 'year']).any()
+            assert g.groupby('location_id').year.apply(lambda y: set(y) == set(range(1990, 2024))).all()
+            country = g[g.location_id.isin(ids)]
+            groups = sorted(country.groupby('location_id'), key=lambda item: item[1].location_name.iloc[0])
+            for i, (_, x) in enumerate(groups):
+                ax.scatter(x.sdi, x.val, s=22, color=palette[i], marker=markers[i % len(markers)], alpha=0.85, linewidths=0.4, label=x.location_name.iloc[0], zorder=2)
+            x = g[g.location_id == 1]
+            ax.scatter(x.sdi, x.val, s=25, color='black', marker='x', linewidths=1, label='Global (reference)', zorder=3)
+            x = g[g.location_id == REGID[region]]
+            ax.scatter(x.sdi, x.val, s=30, facecolors='none', edgecolors='#555555', marker='D', linewidths=1, label=f'{region} (reference)', zorder=3)
+            x = f[(f.region == region) & (f.measure == m)].sort_values('sdi', kind='mergesort')
+            assert len(x) == len(country)
+            ax.plot(x.sdi, x.fitted_rate, color='black', lw=2, label='Country-only LOWESS', zorder=4)
+            ax.set_title(f'{panel}. {region}', loc='left')
+            ax.set_ylabel('Rate per 100,000')
+            ax.set_xlabel('SDI')
+            ax.yaxis.set_major_locator(MaxNLocator(6))
+            ax.yaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))
+            ax.grid(alpha=0.2)
+            ax.legend(loc='center left', bbox_to_anchor=(1.02, 0.5), fontsize=9, frameon=False, ncol=2, columnspacing=0.9, handletextpad=0.4)
+        fig.suptitle(f'Knee osteoarthritis: {m.lower()} and SDI, 1990–2023')
+        fig.savefig(figdir / f'SDI_{m}.pdf', bbox_inches='tight')
+        plt.close(fig)
+    print('Created three SDI figures with country-specific legends.')
+
 def main(inp, out):
     d = load(input_archive(inp, 'Number'))
     d['measure'] = d.measure_id.map(MEAS)
@@ -52,29 +89,7 @@ def main(inp, out):
         fig.tight_layout()
         fig.savefig(figdir / f'Trend_{m}.pdf', bbox_inches='tight')
         plt.close(fig)
-        q = pd.read_csv(out / 'SDI_matched_observations.csv')
-        f = pd.read_csv(out / 'SDI_LOWESS_recalculated.csv')
-        fig, axs = plt.subplots(3, 1, figsize=(10, 11))
-        for ax, (region, ids), panel in zip(axs, REGIONS.items(), 'ABC'):
-            g = q[(q.measure == m) & q.location_id.isin(ids + [1, REGID[region]])]
-            country = g[g.location_id.isin(ids)]
-            ax.scatter(country.sdi, country.val, s=8, c='#4b78a5', alpha=0.38, label='Country-year estimates')
-            for lid, marker in [(1, 'x'), (REGID[region], '^')]:
-                x = g[g.location_id == lid]
-                ax.scatter(x.sdi, x.val, s=14, marker=marker, label=x.location_name.iloc[0], alpha=0.8)
-            x = f[(f.region == region) & (f.measure == m)]
-            ax.plot(x.sdi, x.fitted_rate, c='black', lw=2, label='Country-only LOWESS')
-            ax.set_title(f'{panel}. {region}', loc='left')
-            ax.set_ylabel('Rate per 100,000')
-            ax.set_xlabel('SDI')
-            ax.yaxis.set_major_locator(MaxNLocator(6))
-            ax.yaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))
-            ax.grid(alpha=0.2)
-            ax.legend(fontsize=8, frameon=False, ncol=2)
-        fig.suptitle(f'Knee osteoarthritis: {m.lower()} and SDI, 1990–2023')
-        fig.tight_layout()
-        fig.savefig(figdir / f'SDI_{m}.pdf', bbox_inches='tight')
-        plt.close(fig)
+    plot_sdi(out)
     import geopandas as gpd
     geo = gpd.read_file(inp / 'countries_with_ids.geojson')
     geo['location_id'] = pd.to_numeric(geo.location_id, errors='coerce')
@@ -115,7 +130,13 @@ def main(inp, out):
     print('Created main tables, trends, SDI and map figures. Map join: 44/44.')
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('--input', type=pathlib.Path, required=True)
+    p.add_argument('--input', type=pathlib.Path)
+    p.add_argument('--sdi-only', action='store_true')
     p.add_argument('--out', type=pathlib.Path, required=True)
     a = p.parse_args()
-    main(a.input, a.out)
+    if a.sdi_only:
+        plot_sdi(a.out)
+    else:
+        if a.input is None:
+            p.error('--input is required unless --sdi-only is specified')
+        main(a.input, a.out)

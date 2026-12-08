@@ -68,13 +68,21 @@ python run_all.py --input "/path/to/inputs" --out "/path/to/results"
 
 All inputs must be available locally before the complete run. The scripts can also be run individually in the order specified by `run_all.py`, using `--input` and `--out` (the workbook script only requires `--out`).
 
+To regenerate only the three SDI figures from an existing successful analysis (without refitting models or reloading raw data):
+
+```bash
+python knee_oa_figures.py --sdi-only --out results
+```
+
+This command reads the existing SDI matching and LOWESS CSV files and replaces only the three SDI PDFs in `results/other_figures/`.
+
 ## Analysis
 
 - Endpoint change: 100 × (rate in 2023 / rate in 1990 − 1). Descriptive full-period APC: 100 × (exp(slope) − 1), from OLS regression of log annual rates on year (34 observations). Original GBD 95% uncertainty intervals are retained for estimates but not propagated into the regression.
 - Conventional OLS confidence intervals and p-values are diagnostic comparisons only. Exploratory conditional Newey–West HAC intervals use Bartlett weights, maximum lag 3, small-sample correction and a t reference; lags 1 and 5 are additional sensitivity specifications. The short, highly serially correlated modelled GBD series can limit the validity of HAC inference. Neither HAC intervals nor AR(1) intervals are GBD uncertainty intervals.
 - Residual diagnostics include Durbin–Watson, residual autocorrelation, Breusch–Godfrey (lags 1 and 3), Ljung–Box (lag 3), R-squared and log-scale RMSE. The code also fits GLSAR(1) and stationary Gaussian AR(1) error models for sensitivity; the latter uses profile-likelihood intervals with an asymptotic chi-square cutoff and reports whitened-residual diagnostics. Convergence does not establish adequacy.
 - Exploratory 2020 breakpoint: separate level and slope changes in a log-linear model; 30 observations before 2020 and four from 2020 onward. HAC Wald comparisons are provided instead of the conventional nested F-test. These comparisons do not establish a COVID-19 effect. All regression-based uncertainty is conditional on the supplied annual point estimates and does not resolve residual dependence or GBD posterior uncertainty.
-- SDI: match by location_id and calendar year. Pool both-sex age-standardized country-year observations within each region separately for each outcome. LOWESS: frac=0.30, it=0, delta=0. Global and regional aggregates are plotted as comparators but excluded from the fits. Expected complete country-year observations per outcome: Central 442, Eastern 238, Western 816. No population weighting or causal interpretation.
+- SDI: match by location_id and calendar year. Pool both-sex age-standardized country-year observations within each region separately for each outcome. LOWESS: frac=0.30, it=0, delta=0. All constituent countries are shown with distinct colors and markers and identified in each panel's legend. Global estimates (black crosses) and the corresponding subregional estimates (open diamonds) are plotted as comparators but excluded from the fits. The solid black curve represents the country-only LOWESS fit. Expected complete country-year observations per outcome: Central 442, Eastern 238, Western 816. No population weighting or causal interpretation.
 - Age-specific analyses: 30–34 through 95+ years, by sex, location and measure. The eight under-30 groups in the original extraction have zero estimates and UI bounds and are excluded from age-specific figures and log-linear APC calculation.
 
 ## Outputs
